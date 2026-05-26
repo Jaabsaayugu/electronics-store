@@ -1,0 +1,16 @@
+{
+  "name": "electronics-store",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "start": "npm run start --workspaces",
+    "build": "npm run build --workspaces",
+    "lint": "npm run lint --workspaces"
+  }
+}

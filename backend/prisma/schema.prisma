@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(CASHIER)
+  branchId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sales     Sale[]
+}
+
+model Branch {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  products  Product[]
+  sales     Sale[]
+}
+
+model Supplier {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String?
+  email     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  products  Product[]
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Product {
+  id           String    @id @default(uuid())
+  name         String
+  description  String?
+  sku          String    @unique
+  barcode      String?   @unique
+  price        Float
+  cost         Float
+  stock        Int       @default(0)
+  imei         String?   @unique
+  serialNumber String?   @unique
+  categoryId   String?
+  supplierId   String?
+  branchId     String?
+  warrantyDays Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  category     Category? @relation(fields: [categoryId], references: [id])
+  supplier     Supplier? @relation(fields: [supplierId], references: [id])
+  branch       Branch?   @relation(fields: [branchId], references: [id])
+  saleItems    SaleItem[]
+}
+
+model Customer {
+  id           String   @id @default(uuid())
+  name         String
+  phone        String   @unique
+  email        String?  @unique
+  loyaltyPoints Int     @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  sales        Sale[]
+}
+
+model Sale {
+  id              String      @id @default(uuid())
+  cashierId       String
+  branchId        String?
+  customerId      String?
+  totalAmount     Float
+  paymentMethod   PaymentMethod
+  mpesaReceipt    String?
+  status          SaleStatus  @default(PAID)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  cashier         User        @relation(fields: [cashierId], references: [id])
+  customer        Customer?   @relation(fields: [customerId], references: [id])
+  branch          Branch?     @relation(fields: [branchId], references: [id])
+  items           SaleItem[]
+}
+
+model SaleItem {
+  id        String   @id @default(uuid())
+  saleId    String
+  productId String
+  quantity  Int
+  price     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sale      Sale     @relation(fields: [saleId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
+}
+
+model MpesaTransaction {
+  id                String      @id @default(uuid())
+  phone             String
+  amount            Float
+  receipt           String
+  status            MpesaStatus @default(PENDING)
+  checkoutRequestId String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+enum Role {
+  ADMIN
+  CASHIER
+  INVENTORY_MANAGER
+  ACCOUNTANT
+  TECHNICIAN
+  CUSTOMER
+}
+
+enum PaymentMethod {
+  CASH
+  MPESA
+  CARD
+  BANK_TRANSFER
+  CREDIT
+}
+
+enum SaleStatus {
+  PAID
+  PENDING
+  REFUNDED
+}
+
+enum MpesaStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
